@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import { Canvas, type ThreeEvent } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { SMAAPreset, ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 
 import { FURNITURE_CATALOG } from '../furniture/catalog';
@@ -188,7 +188,7 @@ export function ApartmentScene(props: ApartmentSceneProps) {
       <Canvas
         frameloop="demand"
         shadows
-        dpr={[1, 1.5]}
+        dpr={[1, view === '3d' && !tracing && highQuality ? 2 : 1.5]}
         gl={{
           antialias: true,
           powerPreference: 'high-performance',
@@ -263,17 +263,23 @@ export function ApartmentScene(props: ApartmentSceneProps) {
         {view === '3d' && !tracing && highQuality && (
           <EffectComposer enableNormalPass={false} multisampling={0}>
             <N8AO
-              aoRadius={14}
+              aoRadius={10}
               distanceFalloff={0.85}
-              intensity={2.1}
+              intensity={1.7}
               color="#2a1d12"
               quality="medium"
               halfRes
             />
-            <Bloom mipmapBlur luminanceThreshold={1.05} luminanceSmoothing={0.1} intensity={0.55} radius={0.62} />
+            <Bloom
+              mipmapBlur
+              luminanceThreshold={1.25}
+              luminanceSmoothing={0.18}
+              intensity={mood === 'evening' ? 0.42 : 0.18}
+              radius={0.52}
+            />
             <ToneMapping mode={toneMapMode} />
-            <Vignette offset={0.32} darkness={0.38} />
-            <SMAA />
+            <Vignette offset={0.32} darkness={0.18} />
+            <SMAA preset={SMAAPreset.ULTRA} />
           </EffectComposer>
         )}
         {view === '3d' && !tracing && !highQuality && (

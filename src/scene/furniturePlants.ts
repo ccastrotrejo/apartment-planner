@@ -127,7 +127,7 @@ export function buildMonstera(): FurniturePartDef[] {
   }
 
   return [
-    makePart(pot, c.pot, 'ceramic', true),
+    makePart(pot, c.pot, 'terracotta', true),
     makePart(soil, c.soil, 'soil', false),
     makePart(foliage, c.leaf, 'plant', false),
   ];

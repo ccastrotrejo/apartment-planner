@@ -17,10 +17,25 @@ vi.mock('../scene/furnitureGeometries', async (importOriginal) => {
 import { App } from '../App';
 
 describe('Planner UI interactions', () => {
+  it.each([4, 6])('starts interior shot %i with solid walls without locking the wall toggle', async (shot) => {
+    const originalUrl = window.location.href;
+    window.history.replaceState(null, '', `?shot=${shot}`);
+    try {
+      render(<App />);
+      const seeThrough = screen.getByRole('button', { name: 'See-through' });
+      expect(seeThrough.getAttribute('aria-pressed')).toBe('false');
+      await userEvent.setup().click(seeThrough);
+      expect(seeThrough.getAttribute('aria-pressed')).toBe('true');
+    } finally {
+      window.history.replaceState(null, '', originalUrl);
+    }
+  });
+
   it('toggles Lock state, switches Standard / With guest presets, and saves custom layouts', async () => {
     localStorage.clear();
     const user = userEvent.setup();
     render(<App />);
+    expect(screen.getByRole('button', { name: 'See-through' }).getAttribute('aria-pressed')).toBe('true');
 
     // Starts locked with Standard preset active
     const lockBtn = screen.getByRole('button', { name: /locked/i });

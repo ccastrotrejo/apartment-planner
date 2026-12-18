@@ -159,6 +159,7 @@ export type MaterialRole =
   | 'fabric'
   | 'velvet'
   | 'linen'
+  | 'wovenAccent'
   | 'knit'
   | 'leather'
   | 'metal'

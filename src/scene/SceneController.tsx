@@ -7,7 +7,7 @@ import { FURNITURE_CATALOG } from '../furniture/catalog';
 import { transformHitCorners } from '../geometry/plan2d';
 import { sizeRectForSpec } from '../layout/collision';
 import type { OverlayDomRefs } from './overlayRefs';
-import { shotFromQuery } from './shots';
+import type { CameraShot } from './shots';
 import { MOTION_MS, damp, easeInOutUi, easeOutUi, prefersReducedMotion } from './motion';
 import { isTypingTarget, panIntent, panKeyFor } from './keyboardPan';
 
@@ -41,6 +41,7 @@ export const FLOOR_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
 export function SceneController({
   plan,
+  initialShot,
   items,
   selectedId,
   clearances,
@@ -57,6 +58,7 @@ export function SceneController({
   onTransformItem,
 }: {
   plan: SolvedPlan;
+  initialShot: CameraShot | null;
   items: ReadonlyArray<EvaluatedItem>;
   selectedId: number | null;
   clearances: Clearances;
@@ -122,9 +124,6 @@ export function SceneController({
   useEffect(() => {
     invalidate();
   }, [view, items, selectedId, clearances, invalidate]);
-
-  // Composed showcase viewpoint from ?shot=N / ?cam=... (initial camera only)
-  const initialShot = useMemo(() => shotFromQuery(window.location.search, plan), [plan]);
 
   const activeCamera = () => (view === 'plan' ? orthoCamRef.current : perspCamRef.current);
   const activeControls = () => (view === 'plan' ? controlsPlanRef.current : controls3dRef.current);
@@ -618,7 +617,7 @@ export function SceneController({
         panSpeed={1.0}
         zoomSpeed={1.15}
         target={initialTarget}
-        maxPolarAngle={1.44}
+        maxPolarAngle={initialShot?.interior ? Math.PI / 2 : 1.44}
         minDistance={55}
         maxDistance={2200}
         onChange={() => invalidate()}

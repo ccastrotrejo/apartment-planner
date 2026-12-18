@@ -8,13 +8,16 @@ import { SoftShadows } from '@react-three/drei';
 import {
   buildApartmentGeometrySet,
   disposeApartmentGeometrySet,
+  SLAB_BOTTOM_Y,
   type FixtureBucketKey,
 } from './apartmentGeometries';
 import { createApartmentMaterials } from './materials';
 import { applyPhotoscan, PHOTOSCANS } from './photoscanTextures';
+import { cabinetTaskSpots } from './fixtureBuilders';
 import { TEX_INCHES } from './textures';
 import type { SolvedPlan } from '../types';
 import { hdriUrl, type RenderSettings } from './renderSettings';
+import type { CameraShot } from './shots';
 import { EveningDownlights } from './EveningLights';
 import { kelvinToColor, TASK_WHITE_K, WARM_WHITE_K, type LightingMood } from './lightColor';
 
@@ -25,6 +28,7 @@ export function EnvironmentAndLighting({
   shadowTrigger,
   settings,
   mood,
+  interiorShowcase,
 }: {
   plan: SolvedPlan;
   view: '3d' | 'plan';
@@ -32,7 +36,10 @@ export function EnvironmentAndLighting({
   shadowTrigger: unknown;
   settings: RenderSettings;
   mood: LightingMood;
+  interiorShowcase: CameraShot['interior'];
 }) {
+  const windowShowcase = interiorShowcase === 'window';
+  const kitchenShowcase = interiorShowcase === 'kitchen' && view === '3d';
   const evening = mood === 'evening' && view === '3d';
   const envIntensityRef = React.useRef(0.85);
   envIntensityRef.current = evening ? 0.14 : 0.85;
@@ -103,7 +110,29 @@ export function EnvironmentAndLighting({
     scene.background = new THREE.Color(evening ? '#1c232b' : darkTheme ? '#161e21' : '#dfe4e2');
     scene.environmentIntensity = envIntensityRef.current;
     invalidate();
-  }, [scene, darkTheme, evening, invalidate]);
+    if (view !== '3d' || evening || !windowShowcase) return;
+
+    // Display only: keep the existing HDRI for lighting and reflections.
+    let active = true;
+    const panorama = new THREE.TextureLoader().load(
+      `${import.meta.env.BASE_URL}backdrops/rooftop-daylight.jpg`,
+      (texture) => {
+        if (!active) return;
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        scene.backgroundIntensity = 1.65;
+        scene.background = texture;
+        invalidate();
+      },
+      undefined,
+      (error) => console.warn('Could not load the window showcase backdrop.', error),
+    );
+    return () => {
+      active = false;
+      scene.backgroundIntensity = 1;
+      panorama.dispose();
+    };
+  }, [scene, darkTheme, evening, view, windowShowcase, invalidate]);
 
   // Restore renderer toneMapping when switching to 2D Plan view (where EffectComposer unmounts)
   useEffect(() => {
@@ -114,6 +143,16 @@ export function EnvironmentAndLighting({
 
   const warmWhite = useMemo(() => kelvinToColor(WARM_WHITE_K), []);
   const taskWhite = useMemo(() => kelvinToColor(TASK_WHITE_K), []);
+  const cabinetLights = useMemo(() => {
+    if (!kitchenShowcase) return [];
+    return cabinetTaskSpots(plan).map(({ position, target, span }) => {
+      const light = new THREE.SpotLight(taskWhite, span * (evening ? 40 : 18), 42, 0.88, 0.8, 2);
+      light.position.copy(position);
+      light.target.position.copy(target);
+      return light;
+    });
+  }, [plan, kitchenShowcase, evening, taskWhite]);
+  useEffect(() => () => cabinetLights.forEach((light) => light.dispose()), [cabinetLights]);
 
   const sunTarget = useMemo(() => {
     const o = new THREE.Object3D();
@@ -125,7 +164,9 @@ export function EnvironmentAndLighting({
     <>
       <primitive object={sunTarget} />
       {/* PCSS contact-hardening shadows: sharp at the foot of a piece, soft further away */}
-      {view === '3d' && settings.preset === 'high' && <SoftShadows size={24} samples={16} />}
+      {view === '3d' && settings.preset === 'high' && (
+        <SoftShadows size={evening ? 18 : 24} samples={evening ? 12 : 16} focus={evening ? 0.4 : 0} />
+      )}
       <hemisphereLight
         args={
           evening
@@ -137,7 +178,7 @@ export function EnvironmentAndLighting({
       />
       {/* Warm natural sun casting crisp grounded soft shadows */}
       <directionalLight
-        position={[cx - 165, 410, cz - 235]}
+        position={[cx - 165, windowShowcase ? 250 : 410, cz - 235]}
         target={sunTarget}
         intensity={view === 'plan' ? 0.52 : evening ? 0 : 1.65}
         color={0xffe9cf}
@@ -160,17 +201,33 @@ export function EnvironmentAndLighting({
           <directionalLight
             position={[cx - 240, 140, cz - 310]}
             target={sunTarget}
-            intensity={evening ? 0.1 : 0.34}
+            intensity={evening ? 0.1 : 0.25}
             color={evening ? 0x7f9bd0 : 0xcfe3ff}
           />
-          {/* Kitchen under-cabinet LED task pools */}
-          <pointLight position={[48, 51, 224]} color={taskWhite} intensity={evening ? 900 : 160} distance={78} decay={2} />
-          <pointLight position={[48, 51, 304]} color={taskWhite} intensity={evening ? 800 : 140} distance={74} decay={2} />
+          {windowShowcase && !evening && (
+            <directionalLight
+              position={[cx + 85, 140, cz + 120]}
+              target={sunTarget}
+              intensity={0.42}
+              color={0xffecd9}
+            />
+          )}
+          {kitchenShowcase ? cabinetLights.map((light, i) => (
+            <group key={i}>
+              <primitive object={light} />
+              <primitive object={light.target} />
+            </group>
+          )) : (
+            <>
+              <pointLight position={[48, 51, 224]} color={taskWhite} intensity={evening ? 900 : 160} distance={78} decay={2} />
+              <pointLight position={[48, 51, 304]} color={taskWhite} intensity={evening ? 800 : 140} distance={74} decay={2} />
+            </>
+          )}
           {/* Bathroom vanity sconce pool */}
           <pointLight position={[184, 73, 286]} color={warmWhite} intensity={evening ? 900 : 150} distance={68} decay={2} />
           {evening && <EveningDownlights />}
           {/* Subtle architectural drop-shadow receiver beneath slab plinth */}
-          <mesh position={[cx, -3.22, cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <mesh position={[cx, SLAB_BOTTOM_Y - 0.02, cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
             <planeGeometry args={[900, 900]} />
             <shadowMaterial transparent opacity={darkTheme ? 0.26 : 0.13} />
           </mesh>
@@ -187,6 +244,7 @@ export const ApartmentArchitecture = React.memo(function ApartmentArchitecture({
   seeThrough,
   darkTheme,
   mood,
+  withCeiling,
 }: {
   plan: SolvedPlan;
   view: '3d' | 'plan';
@@ -194,6 +252,7 @@ export const ApartmentArchitecture = React.memo(function ApartmentArchitecture({
   seeThrough: boolean;
   darkTheme: boolean;
   mood: LightingMood;
+  withCeiling: boolean;
 }) {
   const geoSet = useMemo(() => buildApartmentGeometrySet(plan), [plan]);
   const mats = useMemo(() => createApartmentMaterials(), []);
@@ -352,6 +411,11 @@ export const ApartmentArchitecture = React.memo(function ApartmentArchitecture({
       <mesh geometry={geoSet.floorWood} material={mats.floorWood} receiveShadow />
       <mesh geometry={geoSet.floorTile} material={mats.floorTile} receiveShadow />
       {view === '3d' && <mesh geometry={geoSet.slabPlinth} material={mats.slabPlinth} receiveShadow />}
+      {view === '3d' && withCeiling && (
+        <mesh geometry={geoSet.slabPlinth} position={[0, plan.spec.wallHeight - SLAB_BOTTOM_Y, 0]} castShadow receiveShadow>
+          <meshStandardMaterial color="#f4f1eb" roughness={0.95} />
+        </mesh>
+      )}
 
       {/* Walls, window sills, baseboards, door casings & leaves */}
       <mesh

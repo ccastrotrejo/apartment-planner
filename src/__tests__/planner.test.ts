@@ -9,6 +9,7 @@ import { FURNITURE_CATALOG } from '../furniture/catalog';
 import { computeClearances, evaluateLayout } from '../layout/collision';
 import { pieceWorldPolys, unexpectedLayoutProblems, WalkCheck } from '../layout/walkCheck';
 import { buildApartmentGeometrySet } from '../scene/apartmentGeometries';
+import { cabinetTaskSpots } from '../scene/fixtureBuilders';
 import { getFurnitureParts } from '../scene/furnitureGeometries';
 import { diffRegions, rectsToRegion, regionArea } from '../geometry/plan2d';
 import { decodeLayoutCode, encodeLayoutCode, ft, sanitizeSavedLayouts } from '../utils/units';
@@ -124,6 +125,31 @@ describe('3D apartment & furniture geometry integrity', () => {
     }
   });
 
+  it('maps one woven design across the lumbar cushion without tiling the motif', () => {
+    const lumbar = getFurnitureParts('sectional').find((part) => part.role === 'wovenAccent')!;
+    const uv = lumbar.geometry.getAttribute('uv');
+    expect(uv.count).toBe(lumbar.geometry.getAttribute('position').count);
+    for (const axis of [(i: number) => uv.getX(i), (i: number) => uv.getY(i)]) {
+      const values = Array.from({ length: uv.count }, (_, i) => axis(i));
+      expect(Math.min(...values)).toBeCloseTo(0);
+      expect(Math.max(...values)).toBeCloseTo(1);
+    }
+  });
+
+  it('keeps the clay tabletop decor on the lift top in both positions', () => {
+    for (const key of ['coffee-table', 'coffee-table-open']) {
+      const topHeight = FURNITURE_CATALOG[key].size[2];
+      const pottery = getFurnitureParts(key).filter((part) => part.role === 'terracotta');
+      expect(pottery).toHaveLength(2);
+      for (const part of pottery) {
+        part.geometry.computeBoundingBox();
+        const { min, max } = part.geometry.boundingBox!;
+        expect(min.y).toBeGreaterThanOrEqual(topHeight - 0.001);
+        expect(max.y).toBeLessThan(topHeight + 8);
+      }
+    }
+  });
+
   it('evaluates live collisions, clearances, and portable layout codes accurately', () => {
     const placed = plan.mainLayout.map(([k, x, z, r], idx) => ({ id: idx + 1, k, x, z, r }));
     const summary = evaluateLayout(plan, placed);
@@ -202,6 +228,24 @@ describe('showcase camera shots', () => {
     expect(shotFromQuery('?cam=1,2,x,4,5,6', plan)).toBeNull();
     expect(shotFromQuery('?shot=0', plan)).toBeNull();
     expect(shotFromQuery('?shot=99', plan)).toBeNull();
+  });
+
+  it('lights both cabinet runs without placing task lights over the cooktop', () => {
+    const spots = cabinetTaskSpots(plan);
+    const cabinets = plan.fixtures.filter(({ def }) => def.kind === 'cabinets');
+    let covered = 0;
+    for (const { bounds: [x0, z0, x1, z1], def } of cabinets) {
+      const onRun = spots.filter(({ position }) => position.z > z0 && position.z < z1);
+      expect(onRun.length).toBeGreaterThan(0);
+      for (const { position, target } of onRun) {
+        expect(position.x).toBeGreaterThan(x0);
+        expect(position.x).toBeLessThan(x1);
+        expect(target.y).toBeCloseTo(def.h);
+        expect(target.x).toBeLessThan(position.x);
+      }
+      covered += onRun.length;
+    }
+    expect(covered).toBe(spots.length);
   });
 });
 

@@ -26,6 +26,7 @@ const ROLE_CONFIGS: Record<MaterialRole, RoleConfig> = {
   fabric: { physical: true, roughness: 0.92, sheen: 0.9, sheenRoughness: 0.78, tex: 'fabric' },
   velvet: { physical: true, roughness: 0.84, sheen: 1.0, sheenRoughness: 0.42, tex: 'fabric' },
   linen: { physical: true, roughness: 0.94, sheen: 0.7, sheenRoughness: 0.86, tex: 'fabric' },
+  wovenAccent: { roughness: 0.94, tex: 'wovenAccent' },
   knit: { physical: true, roughness: 0.98, sheen: 0.8, sheenRoughness: 0.9, tex: 'rug' },
   leather: { physical: true, roughness: 0.4, clearcoat: 0.12, clearcoatRoughness: 0.55 },
   metal: { roughness: 0.26, metalness: 0.9, tex: 'stainless', envMapIntensity: 1.1 },
@@ -104,7 +105,8 @@ export function createRoleMaterial(
 ): THREE.MeshStandardMaterial {
   const cfg = ROLE_CONFIGS[role];
   const bundle = cfg.tex ? getTextureBundle(cfg.tex) : {};
-  const isFullColorTex = role === 'tvArt' || role === 'printArt' || role === 'ideScreen';
+  const isFullColorTex =
+    role === 'tvArt' || role === 'printArt' || role === 'ideScreen' || (role === 'wovenAccent' && bundle.map !== undefined);
   const color = new THREE.Color(isFullColorTex ? 0xffffff : colorHex);
 
   const baseParams: THREE.MeshStandardMaterialParameters = {
@@ -185,16 +187,14 @@ export function createApartmentMaterials(): ApartmentMaterials {
   const plaster = getTextureBundle('plaster');
 
   return {
-    floorWood: new THREE.MeshPhysicalMaterial({
+    floorWood: new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: planks.map ?? null,
       normalMap: planks.normalMap ?? null,
       normalScale: new THREE.Vector2(planks.normalScale ?? 0.65, planks.normalScale ?? 0.65),
       roughnessMap: planks.roughnessMap ?? null,
-      roughness: 0.56,
-      clearcoat: 0.1,
-      clearcoatRoughness: 0.5,
-      envMapIntensity: 0.52,
+      roughness: 0.88,
+      envMapIntensity: 0.36,
     }),
     floorTile: new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -282,8 +282,8 @@ export function createApartmentMaterials(): ApartmentMaterials {
       map: laminate.map ?? null,
       normalMap: laminate.normalMap ?? null,
       normalScale: new THREE.Vector2(laminate.normalScale ?? 0.4, laminate.normalScale ?? 0.4),
-      roughness: 0.48,
-      envMapIntensity: 0.48,
+      roughness: 0.56,
+      envMapIntensity: 0.4,
     }),
     cabWhite: new THREE.MeshPhysicalMaterial({
       color: 0xf7f6f2,
@@ -295,10 +295,10 @@ export function createApartmentMaterials(): ApartmentMaterials {
     countertop: new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       map: quartz.map ?? null,
-      roughness: 0.2,
-      clearcoat: 0.62,
-      clearcoatRoughness: 0.14,
-      envMapIntensity: 0.76,
+      roughness: 0.43,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.42,
+      envMapIntensity: 0.48,
     }),
     backsplash: new THREE.MeshStandardMaterial({
       color: 0xffffff,

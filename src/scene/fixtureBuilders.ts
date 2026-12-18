@@ -33,6 +33,9 @@ export type FixtureBuckets = Record<FixtureBucketKey, THREE.BufferGeometry[]>;
 const UPPER_Y0 = 54.0;
 const UPPER_Y1 = 88.0;
 const UPPER_D = 13.0;
+const LED_END_INSET = 1.2;
+const LED_FRONT_INSET = 1.4;
+const LED_DEPTH = 0.7;
 
 export function createEmptyFixtureBuckets(): FixtureBuckets {
   return {
@@ -204,8 +207,30 @@ function addUppers(b: FixtureBuckets, W: number, D: number, y0: number): void {
     b.upper_cabWhite.push(localBox(i * du + 0.08, v0, y0 + 0.1, (i + 1) * du - 0.08, v0 + 0.84, UPPER_Y1 - 0.1, 0.12));
   }
   if (y0 <= UPPER_Y0 + 0.1) {
-    b.upper_bulb.push(localBox(1.2, v0 + 1.4, y0 - 0.24, W - 1.2, v0 + 2.1, y0 + 0.02, 0.06));
+    const v = v0 + LED_FRONT_INSET;
+    b.upper_bulb.push(localBox(LED_END_INSET, v, y0 - 0.24, W - LED_END_INSET, v + LED_DEPTH, y0 + 0.02, 0.06));
   }
+}
+
+/** Sample each under-cabinet strip along its length so the task light follows the casework. */
+export function cabinetTaskSpots(plan: SolvedPlan) {
+  return plan.fixtures.flatMap(({ def, bounds }) => {
+    if (def.kind !== 'cabinets' || !def.front) return [];
+    const { W, D, matrix } = fixtureFrame(def.front, bounds);
+    const span = W - 2 * LED_END_INSET;
+    if (span <= 0) return [];
+    const count = Math.ceil(span / 24);
+    const spacing = span / count;
+    const v = D - UPPER_D + LED_FRONT_INSET + LED_DEPTH / 2;
+    return Array.from({ length: count }, (_, i) => {
+      const u = LED_END_INSET + spacing * (i + 0.5);
+      return {
+        position: new THREE.Vector3(u, UPPER_Y0 - 0.3, -v).applyMatrix4(matrix),
+        target: new THREE.Vector3(u, def.h, -(v + 4)).applyMatrix4(matrix),
+        span: spacing,
+      };
+    });
+  });
 }
 
 function buildCabinets(

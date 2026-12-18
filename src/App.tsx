@@ -9,6 +9,7 @@ import type { PhotoModeApi } from './scene/PathTracedPhoto';
 import { moodFromQuery, type LightingMood } from './scene/lightColor';
 import { renderFurnitureThumbnails } from './scene/furnitureGeometries';
 import { createEmptyOverlayRefs } from './scene/overlayRefs';
+import { shotFromQuery } from './scene/shots';
 import type { Compass, PlacedItem, PlacementTuple, SavedLayout } from './types';
 import {
   fmtFtIn,
@@ -61,6 +62,7 @@ function placedItemsToTuples(items: ReadonlyArray<PlacedItem>): PlacementTuple[]
 
 export function App() {
   const plan = useMemo(() => solveApartmentPlan(LODEN_A4_SPEC), []);
+  const [initialShot] = useState(() => shotFromQuery(window.location.search, plan));
 
   const [items, setItems] = useState<PlacedItem[]>(() => {
     // `null` means first visit (or corrupt data); an empty array is a deliberately cleared room and is kept.
@@ -71,7 +73,7 @@ export function App() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [view, setView] = useState<'3d' | 'plan'>('3d');
   const [fullWalls, setFullWalls] = useState(true);
-  const [seeThrough, setSeeThrough] = useState(true);
+  const [seeThrough, setSeeThrough] = useState(!initialShot?.interior);
   const [locked, setLocked] = useState(true);
   const [photoMode, setPhotoMode] = useState(false);
   const [mood, setMood] = useState<LightingMood>(() => moodFromQuery(window.location.search));
@@ -618,6 +620,7 @@ export function App() {
         >
           <ApartmentScene
             plan={plan}
+            initialShot={initialShot}
             items={layoutEval.evaluated}
             selectedId={selectedId}
             clearances={clearances}

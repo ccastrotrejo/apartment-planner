@@ -16,7 +16,10 @@ browser" is not the bar.
 2. **Real surfaces.** Large surfaces use CC0 photoscans (Poly Haven / ambientCG) at true physical
    scale; procedural canvas textures are the offline fallback.
 3. **Grounded objects.** Every floor piece has contact shadow + AO; PCSS hardens shadows at contact.
-4. **Composed views.** Showcase shots are authored (`?shot=1..6`), not found.
+4. **Composed views.** Showcase shots are authored (`?shot=1..6`), not found. The kitchen and
+   window-eye shots start with full, opaque walls and a ceiling. The kitchen frames the satin
+   quartz at counter height. The window shot's daylight rooftop panorama is display-only; it
+   does not replace the lighting HDRI or change the measured floor plan.
 5. **Motion is feedback.** Camera damping, eased zoom/fit (≤ 380 ms), drag lift, settle on add.
    Keyboard actions stay instant. Everything honors `prefers-reduced-motion`.
 

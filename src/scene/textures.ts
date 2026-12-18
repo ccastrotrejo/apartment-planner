@@ -124,6 +124,7 @@ export type TextureKey =
   | 'walnut'
   | 'stainless'
   | 'fabric'
+  | 'wovenAccent'
   | 'rug'
   | 'cane'
   | 'pellicle'
@@ -143,6 +144,7 @@ export const TEX_INCHES: Record<TextureKey, readonly [number, number]> = {
   walnut: [24, 38],
   stainless: [24, 24],
   fabric: [10, 10],
+  wovenAccent: [1, 1],
   rug: [14, 14],
   cane: [4.5, 4.5],
   pellicle: [3.5, 3.5],
@@ -407,13 +409,13 @@ export function getTextureBundle(key: TextureKey): TextureBundle {
     const H = 512;
     const [cc, cCtx] = makeCanvas(W, H);
     if (cCtx) {
-      cCtx.fillStyle = 'rgb(245,244,240)';
+      cCtx.fillStyle = 'rgb(239,237,232)';
       cCtx.fillRect(0, 0, W, H);
       // Soft Calacatta warm-taupe veins
       for (let v = 0; v < 9; v++) {
         let vx = r() * W;
         let vy = r() * H;
-        cCtx.strokeStyle = `rgba(182,176,168,${0.12 + r() * 0.14})`;
+        cCtx.strokeStyle = `rgba(153,144,135,${0.22 + r() * 0.18})`;
         cCtx.lineWidth = 0.8 + r() * 2.4;
         cCtx.beginPath();
         cCtx.moveTo(vx, vy);
@@ -539,6 +541,47 @@ export function getTextureBundle(key: TextureKey): TextureBundle {
         map: wrapTex(cc, THREE.SRGBColorSpace),
         normalMap: heightToNormalTex(bc, 2.2),
         normalScale: 0.24,
+      };
+    }
+  } else if (key === 'wovenAccent') {
+    const size = 256;
+    const [cc, cCtx] = makeCanvas(size, size);
+    if (cCtx) {
+      cCtx.fillStyle = 'oklch(0.55 0.112 41)';
+      cCtx.fillRect(0, 0, size, size);
+
+      const oat = 'oklch(0.88 0.047 82)';
+      const olive = 'oklch(0.42 0.054 116)';
+      for (const x of [30, 218]) {
+        cCtx.fillStyle = olive;
+        cCtx.fillRect(x, 0, 8, size);
+        cCtx.fillStyle = oat;
+        cCtx.fillRect(x + 2, 0, 3, size);
+      }
+
+      for (const [radius, color] of [
+        [72, oat],
+        [52, olive],
+        [34, 'oklch(0.68 0.1 69)'],
+      ] as const) {
+        cCtx.fillStyle = color;
+        const step = radius / 5;
+        for (let row = -4; row <= 4; row++) {
+          const half = radius - Math.abs(row) * step;
+          cCtx.fillRect(size / 2 - half, size / 2 + (row - 0.5) * step, half * 2, step + 0.4);
+        }
+      }
+
+      for (let y = 0; y < size; y += 3) {
+        cCtx.fillStyle = y % 2 ? 'oklch(0.98 0 0 / 0.11)' : 'oklch(0.24 0 0 / 0.12)';
+        cCtx.fillRect(0, y, size, 1);
+      }
+      addNoise(cCtx, size, size, r, 8);
+      const fabric = getTextureBundle('fabric');
+      bundle = {
+        map: wrapTex(cc, THREE.SRGBColorSpace, true),
+        normalMap: fabric.normalMap,
+        normalScale: fabric.normalScale,
       };
     }
   } else if (key === 'rug') {

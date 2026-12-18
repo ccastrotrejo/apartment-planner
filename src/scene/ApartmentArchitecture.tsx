@@ -273,7 +273,17 @@ export const ApartmentArchitecture = React.memo(function ApartmentArchitecture({
   const planEdgeGeoCache = useMemo(() => {
     const out: Array<{ key: FixtureBucketKey; edges: THREE.EdgesGeometry; upper: boolean }> = [];
     for (const [k, g] of Object.entries(geoSet.fixtures) as Array<[FixtureBucketKey, THREE.BufferGeometry]>) {
-      if (k.includes('backing') || k.includes('bulb') || k === 'showerGlass') continue;
+      if (
+        k.includes('backing') ||
+        k.includes('bulb') ||
+        k === 'showerGlass' ||
+        k === 'espressoHopper' ||
+        k === 'espressoBeans' ||
+        k === 'espressoLcd' ||
+        k === 'espressoDecal'
+      ) {
+        continue;
+      }
       out.push({ key: k, edges: new THREE.EdgesGeometry(g, 32), upper: k.startsWith('upper_') });
     }
     return out;
@@ -386,6 +396,18 @@ export const ApartmentArchitecture = React.memo(function ApartmentArchitecture({
         return mats.ceramic;
       case 'appliance':
         return mats.appliance;
+      case 'espressoSteel':
+        return mats.espressoSteel;
+      case 'espressoChrome':
+        return mats.espressoChrome;
+      case 'espressoHopper':
+        return mats.espressoHopper;
+      case 'espressoBeans':
+        return mats.espressoBeans;
+      case 'espressoLcd':
+        return mats.espressoLcd;
+      case 'espressoDecal':
+        return mats.espressoDecal;
       case 'cooktop':
         return mats.cooktop;
       case 'fixtureDark':
@@ -469,14 +491,16 @@ export const ApartmentArchitecture = React.memo(function ApartmentArchitecture({
         const isUpper = k.startsWith('upper_');
         if (isUpper && !showUppers) return null;
         if (k === 'showerGlass' && !showUppers) return null;
-        const casts = !k.includes('bulb') && k !== 'showerGlass' && view === '3d';
+        const isTransOrDecal =
+          k === 'showerGlass' || k === 'espressoHopper' || k === 'espressoLcd' || k === 'espressoDecal';
+        const casts = !k.includes('bulb') && !isTransOrDecal && view === '3d';
         return (
           <mesh
             key={k}
             geometry={g}
             material={matForBucket(k)}
             castShadow={casts}
-            receiveShadow={k !== 'showerGlass'}
+            receiveShadow={!isTransOrDecal}
           />
         );
       })}

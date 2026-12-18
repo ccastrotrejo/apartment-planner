@@ -9,7 +9,8 @@ import { FURNITURE_CATALOG } from '../furniture/catalog';
 import { computeClearances, evaluateLayout } from '../layout/collision';
 import { pieceWorldPolys, unexpectedLayoutProblems, WalkCheck } from '../layout/walkCheck';
 import { buildApartmentGeometrySet } from '../scene/apartmentGeometries';
-import { cabinetTaskSpots } from '../scene/fixtureBuilders';
+import { buildEspressoMachine } from '../scene/espressoMachine';
+import { cabinetTaskSpots, createEmptyFixtureBuckets } from '../scene/fixtureBuilders';
 import { getFurnitureParts } from '../scene/furnitureGeometries';
 import { diffRegions, rectsToRegion, regionArea } from '../geometry/plan2d';
 import { decodeLayoutCode, encodeLayoutCode, ft, sanitizeSavedLayouts } from '../utils/units';
@@ -111,6 +112,52 @@ describe('3D apartment & furniture geometry integrity', () => {
       expect(g.boundingBox!.max.z).toBeLessThanOrEqual(bz1 + 1);
     }
     expect(Object.keys(geoSet.fixtures).length).toBeGreaterThanOrEqual(12);
+  });
+
+  it('builds the countertop espresso machine within counter and upper-cabinet bounds', () => {
+    const geoSet = buildApartmentGeometrySet(plan);
+    const espressoKeys = [
+      'espressoSteel',
+      'espressoChrome',
+      'espressoHopper',
+      'espressoBeans',
+      'espressoLcd',
+      'espressoDecal',
+    ] as const;
+
+    for (const key of espressoKeys) {
+      const g = geoSet.fixtures[key];
+      expect(g).toBeDefined();
+      const pos = g!.getAttribute('position');
+      expect(pos.count).toBeGreaterThan(0);
+      expect(hasAnyNaN(pos.array)).toBe(false);
+    }
+
+    const local = createEmptyFixtureBuckets();
+    buildEspressoMachine(local, 81.2, 23.0, 36);
+    const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity, minZ: Infinity, maxZ: -Infinity };
+    for (const geos of Object.values(local)) {
+      for (const g of geos) {
+        const pos = g.getAttribute('position');
+        expect(hasAnyNaN(pos.array)).toBe(false);
+        g.computeBoundingBox();
+        const bb = g.boundingBox!;
+        bounds.minX = Math.min(bounds.minX, bb.min.x);
+        bounds.maxX = Math.max(bounds.maxX, bb.max.x);
+        bounds.minY = Math.min(bounds.minY, bb.min.y);
+        bounds.maxY = Math.max(bounds.maxY, bb.max.y);
+        bounds.minZ = Math.min(bounds.minZ, bb.min.z);
+        bounds.maxZ = Math.max(bounds.maxZ, bb.max.z);
+        g.dispose();
+      }
+    }
+
+    // Feet rest at 36" countertop and hopper lid reaches 52", clearing 54" upper wall cabinets
+    expect(bounds.minY).toBeCloseTo(36, 2);
+    expect(bounds.maxY).toBeCloseTo(52, 2);
+    expect(bounds.maxY).toBeLessThan(54);
+    expect(bounds.maxX - bounds.minX).toBeGreaterThan(13.5);
+    expect(bounds.maxX - bounds.minX).toBeLessThan(15);
   });
 
   it('builds valid multi-material meshes for every catalog piece', () => {

@@ -125,6 +125,31 @@ describe('3D apartment & furniture geometry integrity', () => {
     }
   });
 
+  it('maps one woven design across the lumbar cushion without tiling the motif', () => {
+    const lumbar = getFurnitureParts('sectional').find((part) => part.role === 'wovenAccent')!;
+    const uv = lumbar.geometry.getAttribute('uv');
+    expect(uv.count).toBe(lumbar.geometry.getAttribute('position').count);
+    for (const axis of [(i: number) => uv.getX(i), (i: number) => uv.getY(i)]) {
+      const values = Array.from({ length: uv.count }, (_, i) => axis(i));
+      expect(Math.min(...values)).toBeCloseTo(0);
+      expect(Math.max(...values)).toBeCloseTo(1);
+    }
+  });
+
+  it('keeps the clay tabletop decor on the lift top in both positions', () => {
+    for (const key of ['coffee-table', 'coffee-table-open']) {
+      const topHeight = FURNITURE_CATALOG[key].size[2];
+      const pottery = getFurnitureParts(key).filter((part) => part.role === 'terracotta');
+      expect(pottery).toHaveLength(2);
+      for (const part of pottery) {
+        part.geometry.computeBoundingBox();
+        const { min, max } = part.geometry.boundingBox!;
+        expect(min.y).toBeGreaterThanOrEqual(topHeight - 0.001);
+        expect(max.y).toBeLessThan(topHeight + 8);
+      }
+    }
+  });
+
   it('evaluates live collisions, clearances, and portable layout codes accurately', () => {
     const placed = plan.mainLayout.map(([k, x, z, r], idx) => ({ id: idx + 1, k, x, z, r }));
     const summary = evaluateLayout(plan, placed);

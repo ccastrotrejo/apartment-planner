@@ -57,16 +57,28 @@ export function buildSectional(): FurniturePartDef[] {
   bolster.translate(40.6, sh + 3.1, -10.5);
   uph.push(bolster);
 
-  // Layered corner throw pillows (sage linen + terracotta bouclé) & casually draped knit chaise throw
+  // Olive linen and a clay-toned woven lumbar over a sand-colored chaise throw
   const throwPillow = cushion(-7.5, 0, -2.2, 7.5, 14.5, 2.2, 1.6, 0.55);
   throwPillow.rotateX(0.22);
   throwPillow.rotateY(0.45);
   throwPillow.translate(-40.5, sh - 0.2, -21.2);
 
-  const accentPillow = cushion(-6.2, 0, -2.0, 6.2, 12.2, 2.0, 1.5, 0.55);
+  const accentPillow = cushion(-8.1, 0, -2.0, 8.1, 10.2, 2.0, 1.5, 0.55);
+  const accentPositions = accentPillow.getAttribute('position');
+  const accentUv = new THREE.Float32BufferAttribute(new Float32Array(accentPositions.count * 2), 2);
+  accentPillow.computeBoundingBox();
+  const { min, max } = accentPillow.boundingBox!;
+  for (let i = 0; i < accentPositions.count; i++) {
+    accentUv.setXY(
+      i,
+      (accentPositions.getX(i) - min.x) / (max.x - min.x),
+      (accentPositions.getY(i) - min.y) / (max.y - min.y),
+    );
+  }
+  accentPillow.setAttribute('uv', accentUv);
   accentPillow.rotateX(0.28);
   accentPillow.rotateY(0.25);
-  accentPillow.translate(-34.2, sh - 0.3, -18.4);
+  accentPillow.translate(-32.8, sh - 0.3, -17.8);
 
   const chaiseThrow = [
     cushion(-49.9, sh - 0.3, 14.5, -17.0, sh + 0.65, 27.5, 0.5, 0.2),
@@ -86,7 +98,7 @@ export function buildSectional(): FurniturePartDef[] {
   return [
     makePart(uph, c.upholstery, 'fabric', true),
     makePart([throwPillow], c.pillow, 'linen', false),
-    makePart([accentPillow], c.accent ?? '#b96d49', 'velvet', false),
+    makePart([accentPillow], c.accent, 'wovenAccent', false),
     makePart(chaiseThrow, c.throw ?? '#d8d0c3', 'knit', false),
     makePart(legs, c.legs, 'walnut', false),
   ];
@@ -121,15 +133,20 @@ export function buildCoffeeTable(lifted: boolean): FurniturePartDef[] {
 
   const top = [rbox(-21, topY1 - 1.2, topZ0, 21, topY1, topZ1, 0.24)];
 
-  // Styled tabletop artifacts (hardcover art books + ceramic tray + mug + brass candle) riding with the top
+  // Books, clay tray, and a dark earthenware bud vase ride with the lift top.
   const books = [
     rbox(-14.5, topY1, topMidZ - 4.8, -3.5, topY1 + 0.95, topMidZ + 4.2, 0.12),
     rbox(-13.8, topY1 + 0.95, topMidZ - 4.1, -4.4, topY1 + 1.72, topMidZ + 3.6, 0.1),
   ];
-  const ceramics = [
-    cylY(8.5, topMidZ, topY1, topY1 + 0.48, 4.8, 4.95, 28),
-    cylY(7.0, topMidZ + 0.8, topY1 + 0.48, topY1 + 3.6, 1.35, 1.45, 20),
-  ];
+  const tray = cylY(8.5, topMidZ, topY1, topY1 + 0.48, 4.8, 4.95, 28);
+  const vase = new THREE.LatheGeometry(
+    [
+      [0.02, 0], [1.32, 0], [2.05, 0.85], [2.35, 2.4], [2.05, 3.9], [1.1, 5.2],
+      [0.83, 6.6], [0.95, 7.1], [0.68, 7.1], [0.59, 5.7], [0.02, 0.45],
+    ].map(([r, y]) => new THREE.Vector2(r, y)),
+    32,
+  );
+  vase.translate(6.7, topY1 + 0.48, topMidZ + 0.5);
 
   const brass: THREE.BufferGeometry[] = [
     cylY(10.6, topMidZ - 1.1, topY1 + 0.48, topY1 + 2.8, 1.15, 1.15, 20),
@@ -163,7 +180,8 @@ export function buildCoffeeTable(lifted: boolean): FurniturePartDef[] {
     makePart(metal, c.metal, 'darkMetal', false),
     makePart(brass, c.brass, 'brass', false),
     makePart(books, '#dfd8cb', 'linen', false),
-    makePart(ceramics, '#f1ede6', 'ceramic', false),
+    makePart([tray], '#c19167', 'terracotta', false),
+    makePart([vase], '#39312c', 'terracotta', false),
   ];
 }
 

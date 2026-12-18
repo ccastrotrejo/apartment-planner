@@ -26,6 +26,7 @@ const ROLE_CONFIGS: Record<MaterialRole, RoleConfig> = {
   fabric: { physical: true, roughness: 0.92, sheen: 0.9, sheenRoughness: 0.78, tex: 'fabric' },
   velvet: { physical: true, roughness: 0.84, sheen: 1.0, sheenRoughness: 0.42, tex: 'fabric' },
   linen: { physical: true, roughness: 0.94, sheen: 0.7, sheenRoughness: 0.86, tex: 'fabric' },
+  wovenAccent: { roughness: 0.94, tex: 'wovenAccent' },
   knit: { physical: true, roughness: 0.98, sheen: 0.8, sheenRoughness: 0.9, tex: 'rug' },
   leather: { physical: true, roughness: 0.4, clearcoat: 0.12, clearcoatRoughness: 0.55 },
   metal: { roughness: 0.26, metalness: 0.9, tex: 'stainless', envMapIntensity: 1.1 },
@@ -104,7 +105,8 @@ export function createRoleMaterial(
 ): THREE.MeshStandardMaterial {
   const cfg = ROLE_CONFIGS[role];
   const bundle = cfg.tex ? getTextureBundle(cfg.tex) : {};
-  const isFullColorTex = role === 'tvArt' || role === 'printArt' || role === 'ideScreen';
+  const isFullColorTex =
+    role === 'tvArt' || role === 'printArt' || role === 'ideScreen' || (role === 'wovenAccent' && bundle.map !== undefined);
   const color = new THREE.Color(isFullColorTex ? 0xffffff : colorHex);
 
   const baseParams: THREE.MeshStandardMaterialParameters = {

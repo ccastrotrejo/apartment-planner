@@ -9,6 +9,7 @@ import type { Clearances, EvaluatedItem, SolvedPlan } from '../types';
 import { ApartmentArchitecture, EnvironmentAndLighting } from './ApartmentArchitecture';
 import type { OverlayDomRefs } from './overlayRefs';
 import { renderSettingsFromQuery } from './renderSettings';
+import type { CameraShot } from './shots';
 import { prefersReducedMotion } from './motion';
 import type { LightingMood } from './lightColor';
 import type { PhotoModeApi } from './PathTracedPhoto';
@@ -24,6 +25,7 @@ export type { StageHandle } from './SceneController';
 
 export interface ApartmentSceneProps {
   readonly plan: SolvedPlan;
+  readonly initialShot: CameraShot | null;
   readonly items: ReadonlyArray<EvaluatedItem>;
   readonly selectedId: number | null;
   readonly clearances: Clearances;
@@ -52,6 +54,7 @@ export interface ApartmentSceneProps {
 export function ApartmentScene(props: ApartmentSceneProps) {
   const {
     plan,
+    initialShot,
     items,
     selectedId,
     clearances,
@@ -76,6 +79,7 @@ export function ApartmentScene(props: ApartmentSceneProps) {
     photoApiRef,
   } = props;
   const tracing = photoMode && view === '3d';
+  const windowShowcase = initialShot?.name === 'window-eye' && fullWalls && !seeThrough;
 
   const settings = useMemo(() => renderSettingsFromQuery(window.location.search), []);
   const highQuality = settings.preset === 'high';
@@ -204,6 +208,7 @@ export function ApartmentScene(props: ApartmentSceneProps) {
           shadowTrigger={shadowTrigger}
           settings={settings}
           mood={mood}
+          windowShowcase={windowShowcase}
         />
         <ApartmentArchitecture
           plan={plan}
@@ -212,6 +217,7 @@ export function ApartmentScene(props: ApartmentSceneProps) {
           seeThrough={seeThrough}
           darkTheme={darkTheme}
           mood={mood}
+          windowShowcase={windowShowcase}
         />
 
         <group>
@@ -237,6 +243,7 @@ export function ApartmentScene(props: ApartmentSceneProps) {
 
         <SceneController
           plan={plan}
+          initialShot={initialShot}
           items={items}
           selectedId={selectedId}
           clearances={clearances}
@@ -276,7 +283,11 @@ export function ApartmentScene(props: ApartmentSceneProps) {
         )}
         {tracing && (
           <React.Suspense fallback={null}>
-            <PathTracedPhoto statusRef={photoStatusRef} apiRef={photoApiRef} />
+            <PathTracedPhoto
+              key={windowShowcase ? 'with-ceiling' : 'without-ceiling'}
+              statusRef={photoStatusRef}
+              apiRef={photoApiRef}
+            />
           </React.Suspense>
         )}
       </Canvas>

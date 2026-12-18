@@ -24,6 +24,7 @@ export function PathTracedPhoto({
   const { gl, scene, camera, invalidate } = useThree();
   const tracerRef = useRef<WebGLPathTracer | null>(null);
   const lastCamMatrix = useRef(new THREE.Matrix4());
+  const lastBackground = useRef(scene.background);
 
   useEffect(() => {
     const prevToneMapping = gl.toneMapping;
@@ -50,6 +51,7 @@ export function PathTracedPhoto({
     tracer.setScene(scene, camera);
     tracerRef.current = tracer;
     lastCamMatrix.current.copy(camera.matrixWorld);
+    lastBackground.current = scene.background;
     apiRef.current = {
       capture: () => {
         if (!tracerRef.current) return null;
@@ -78,6 +80,10 @@ export function PathTracedPhoto({
     if (!lastCamMatrix.current.equals(camera.matrixWorld)) {
       lastCamMatrix.current.copy(camera.matrixWorld);
       tracer.updateCamera();
+    }
+    if (lastBackground.current !== scene.background) {
+      lastBackground.current = scene.background;
+      tracer.updateEnvironment();
     }
     tracer.renderSample();
     const samples = Math.floor(tracer.samples);

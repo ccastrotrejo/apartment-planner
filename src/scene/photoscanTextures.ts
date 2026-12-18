@@ -12,7 +12,7 @@ export interface PhotoscanSet {
 
 export const PHOTOSCANS = {
   // Poly Haven "Laminate Floor 02" (CC0), 1.7 m tile — wide light-oak planks matching the walkthrough.
-  oakFloor: { id: 'laminate_floor_02', sizeInches: 1700 / 25.4, roughness: 0.92, normalScale: 0.8 },
+  oakFloor: { id: 'laminate_floor_02', sizeInches: 1700 / 25.4, roughness: 1, normalScale: 0.5 },
 } as const satisfies Record<string, PhotoscanSet>;
 
 const loader = new THREE.TextureLoader();

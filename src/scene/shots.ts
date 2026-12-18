@@ -22,7 +22,7 @@ export function showcaseShots(plan: SolvedPlan): CameraShot[] {
     { name: 'bedroom', position: [95, 160, 205], target: [195, 18, 62] },
     { name: 'kitchen', position: [225, 165, 340], target: [80, 28, 262] },
     { name: 'bath', position: [95, 150, 370], target: [172, 18, 282] },
-    { name: 'window-eye', position: [128, 62, 175], target: [45, 42, 0] },
+    { name: 'window-eye', position: [108, 57, 178], target: [46, 43, 0] },
   ];
 }
 

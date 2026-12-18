@@ -185,16 +185,14 @@ export function createApartmentMaterials(): ApartmentMaterials {
   const plaster = getTextureBundle('plaster');
 
   return {
-    floorWood: new THREE.MeshPhysicalMaterial({
+    floorWood: new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: planks.map ?? null,
       normalMap: planks.normalMap ?? null,
       normalScale: new THREE.Vector2(planks.normalScale ?? 0.65, planks.normalScale ?? 0.65),
       roughnessMap: planks.roughnessMap ?? null,
-      roughness: 0.56,
-      clearcoat: 0.1,
-      clearcoatRoughness: 0.5,
-      envMapIntensity: 0.52,
+      roughness: 0.88,
+      envMapIntensity: 0.36,
     }),
     floorTile: new THREE.MeshStandardMaterial({
       color: 0xffffff,

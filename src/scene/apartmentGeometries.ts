@@ -50,6 +50,7 @@ export interface ApartmentGeometrySet {
 }
 
 const DOOR_HEIGHT = 82.0;
+export const SLAB_BOTTOM_Y = -3.2;
 
 /** Merges parts into one geometry and frees the per-part GPU-side buffers. */
 function mergeAndDispose(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
@@ -271,7 +272,7 @@ export function buildApartmentGeometrySet(plan: SolvedPlan): ApartmentGeometrySe
     0.0,
     TEX_INCHES.tile,
   );
-  const slabPlinth = extrudePlanPolygons(regionToPolygonsWithHoles(footprintRegion), -3.2, -0.48, [64, 64]);
+  const slabPlinth = extrudePlanPolygons(regionToPolygonsWithHoles(footprintRegion), SLAB_BOTTOM_Y, -0.48, [64, 64]);
 
   // 2. Walls + knee-walls below window sills + 82"..90" doorway headers
   const wallRegion = rectsToRegion(plan.walls);

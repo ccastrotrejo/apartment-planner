@@ -538,7 +538,7 @@ export function getTextureBundle(key: TextureKey): TextureBundle {
       bundle = {
         map: wrapTex(cc, THREE.SRGBColorSpace),
         normalMap: heightToNormalTex(bc, 2.2),
-        normalScale: 0.48,
+        normalScale: 0.24,
       };
     }
   } else if (key === 'rug') {
@@ -572,7 +572,7 @@ export function getTextureBundle(key: TextureKey): TextureBundle {
       bundle = {
         map: wrapTex(cc, THREE.SRGBColorSpace),
         normalMap: heightToNormalTex(bc, 2.8),
-        normalScale: 0.72,
+        normalScale: 0.28,
       };
     }
   } else if (key === 'cane') {

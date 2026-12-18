@@ -125,15 +125,21 @@ export function EnvironmentAndLighting({
     <>
       <primitive object={sunTarget} />
       {/* PCSS contact-hardening shadows: sharp at the foot of a piece, soft further away */}
-      {view === '3d' && settings.preset === 'high' && <SoftShadows size={18} samples={12} focus={0.4} />}
+      {view === '3d' && settings.preset === 'high' && <SoftShadows size={24} samples={16} />}
       <hemisphereLight
-        args={evening ? [0x8a7a66, 0x6b4a2c, 0.16] : [0xfff6ea, 0x9a8a74, view === 'plan' ? 0.72 : 0.26]}
+        args={
+          evening
+            ? [0x8a7a66, 0x6b4a2c, 0.16]
+            : view === 'plan'
+              ? [0xfff6ea, 0x9a8a74, 0.72]
+              : [0xf1f6ff, 0xaf967b, 0.36]
+        }
       />
       {/* Warm natural sun casting crisp grounded soft shadows */}
       <directionalLight
         position={[cx - 165, 410, cz - 235]}
         target={sunTarget}
-        intensity={view === 'plan' ? 0.52 : evening ? 0 : 2.1}
+        intensity={view === 'plan' ? 0.52 : evening ? 0 : 1.65}
         color={0xffe9cf}
         castShadow={view === '3d' && !evening}
         shadow-mapSize-width={2048}

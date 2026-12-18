@@ -6,6 +6,7 @@ export interface CameraShot {
   readonly name: string;
   readonly position: Vec3;
   readonly target: Vec3;
+  readonly interior?: 'kitchen' | 'window';
 }
 
 /**
@@ -20,9 +21,9 @@ export function showcaseShots(plan: SolvedPlan): CameraShot[] {
     { name: 'overview', position: [cx - 330, 430, cz + 380], target: [cx, 0, cz] },
     { name: 'living', position: [175, 165, 215], target: [55, 18, 70] },
     { name: 'bedroom', position: [95, 160, 205], target: [195, 18, 62] },
-    { name: 'kitchen', position: [225, 165, 340], target: [80, 28, 262] },
+    { name: 'kitchen', position: [118, 67, 309], target: [50, 47, 241], interior: 'kitchen' },
     { name: 'bath', position: [95, 150, 370], target: [172, 18, 282] },
-    { name: 'window-eye', position: [108, 57, 178], target: [46, 43, 0] },
+    { name: 'window-eye', position: [108, 57, 178], target: [46, 43, 0], interior: 'window' },
   ];
 }
 

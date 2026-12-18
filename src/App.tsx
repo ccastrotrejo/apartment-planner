@@ -73,7 +73,7 @@ export function App() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [view, setView] = useState<'3d' | 'plan'>('3d');
   const [fullWalls, setFullWalls] = useState(true);
-  const [seeThrough, setSeeThrough] = useState(initialShot?.name !== 'window-eye');
+  const [seeThrough, setSeeThrough] = useState(!initialShot?.interior);
   const [locked, setLocked] = useState(true);
   const [photoMode, setPhotoMode] = useState(false);
   const [mood, setMood] = useState<LightingMood>(() => moodFromQuery(window.location.search));

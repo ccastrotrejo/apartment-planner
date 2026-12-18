@@ -280,8 +280,8 @@ export function createApartmentMaterials(): ApartmentMaterials {
       map: laminate.map ?? null,
       normalMap: laminate.normalMap ?? null,
       normalScale: new THREE.Vector2(laminate.normalScale ?? 0.4, laminate.normalScale ?? 0.4),
-      roughness: 0.48,
-      envMapIntensity: 0.48,
+      roughness: 0.56,
+      envMapIntensity: 0.4,
     }),
     cabWhite: new THREE.MeshPhysicalMaterial({
       color: 0xf7f6f2,
@@ -293,10 +293,10 @@ export function createApartmentMaterials(): ApartmentMaterials {
     countertop: new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       map: quartz.map ?? null,
-      roughness: 0.2,
-      clearcoat: 0.62,
-      clearcoatRoughness: 0.14,
-      envMapIntensity: 0.76,
+      roughness: 0.43,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.42,
+      envMapIntensity: 0.48,
     }),
     backsplash: new THREE.MeshStandardMaterial({
       color: 0xffffff,

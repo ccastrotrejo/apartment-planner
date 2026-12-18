@@ -617,7 +617,7 @@ export function SceneController({
         panSpeed={1.0}
         zoomSpeed={1.15}
         target={initialTarget}
-        maxPolarAngle={initialShot?.name === 'window-eye' ? Math.PI / 2 : 1.44}
+        maxPolarAngle={initialShot?.interior ? Math.PI / 2 : 1.44}
         minDistance={55}
         maxDistance={2200}
         onChange={() => invalidate()}

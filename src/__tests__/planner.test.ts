@@ -9,6 +9,7 @@ import { FURNITURE_CATALOG } from '../furniture/catalog';
 import { computeClearances, evaluateLayout } from '../layout/collision';
 import { pieceWorldPolys, unexpectedLayoutProblems, WalkCheck } from '../layout/walkCheck';
 import { buildApartmentGeometrySet } from '../scene/apartmentGeometries';
+import { cabinetTaskSpots } from '../scene/fixtureBuilders';
 import { getFurnitureParts } from '../scene/furnitureGeometries';
 import { diffRegions, rectsToRegion, regionArea } from '../geometry/plan2d';
 import { decodeLayoutCode, encodeLayoutCode, ft, sanitizeSavedLayouts } from '../utils/units';
@@ -202,6 +203,24 @@ describe('showcase camera shots', () => {
     expect(shotFromQuery('?cam=1,2,x,4,5,6', plan)).toBeNull();
     expect(shotFromQuery('?shot=0', plan)).toBeNull();
     expect(shotFromQuery('?shot=99', plan)).toBeNull();
+  });
+
+  it('lights both cabinet runs without placing task lights over the cooktop', () => {
+    const spots = cabinetTaskSpots(plan);
+    const cabinets = plan.fixtures.filter(({ def }) => def.kind === 'cabinets');
+    let covered = 0;
+    for (const { bounds: [x0, z0, x1, z1], def } of cabinets) {
+      const onRun = spots.filter(({ position }) => position.z > z0 && position.z < z1);
+      expect(onRun.length).toBeGreaterThan(0);
+      for (const { position, target } of onRun) {
+        expect(position.x).toBeGreaterThan(x0);
+        expect(position.x).toBeLessThan(x1);
+        expect(target.y).toBeCloseTo(def.h);
+        expect(target.x).toBeLessThan(position.x);
+      }
+      covered += onRun.length;
+    }
+    expect(covered).toBe(spots.length);
   });
 });
 

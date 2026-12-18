@@ -13,9 +13,11 @@ import {
 } from './apartmentGeometries';
 import { createApartmentMaterials } from './materials';
 import { applyPhotoscan, PHOTOSCANS } from './photoscanTextures';
+import { cabinetTaskSpots } from './fixtureBuilders';
 import { TEX_INCHES } from './textures';
 import type { SolvedPlan } from '../types';
 import { hdriUrl, type RenderSettings } from './renderSettings';
+import type { CameraShot } from './shots';
 import { EveningDownlights } from './EveningLights';
 import { kelvinToColor, TASK_WHITE_K, WARM_WHITE_K, type LightingMood } from './lightColor';
 
@@ -26,7 +28,7 @@ export function EnvironmentAndLighting({
   shadowTrigger,
   settings,
   mood,
-  windowShowcase,
+  interiorShowcase,
 }: {
   plan: SolvedPlan;
   view: '3d' | 'plan';
@@ -34,8 +36,10 @@ export function EnvironmentAndLighting({
   shadowTrigger: unknown;
   settings: RenderSettings;
   mood: LightingMood;
-  windowShowcase: boolean;
+  interiorShowcase: CameraShot['interior'];
 }) {
+  const windowShowcase = interiorShowcase === 'window';
+  const kitchenShowcase = interiorShowcase === 'kitchen' && view === '3d';
   const evening = mood === 'evening' && view === '3d';
   const envIntensityRef = React.useRef(0.85);
   envIntensityRef.current = evening ? 0.14 : 0.85;
@@ -139,6 +143,16 @@ export function EnvironmentAndLighting({
 
   const warmWhite = useMemo(() => kelvinToColor(WARM_WHITE_K), []);
   const taskWhite = useMemo(() => kelvinToColor(TASK_WHITE_K), []);
+  const cabinetLights = useMemo(() => {
+    if (!kitchenShowcase) return [];
+    return cabinetTaskSpots(plan).map(({ position, target, span }) => {
+      const light = new THREE.SpotLight(taskWhite, span * (evening ? 40 : 18), 42, 0.88, 0.8, 2);
+      light.position.copy(position);
+      light.target.position.copy(target);
+      return light;
+    });
+  }, [plan, kitchenShowcase, evening, taskWhite]);
+  useEffect(() => () => cabinetLights.forEach((light) => light.dispose()), [cabinetLights]);
 
   const sunTarget = useMemo(() => {
     const o = new THREE.Object3D();
@@ -190,9 +204,17 @@ export function EnvironmentAndLighting({
               color={0xffecd9}
             />
           )}
-          {/* Kitchen under-cabinet LED task pools */}
-          <pointLight position={[48, 51, 224]} color={taskWhite} intensity={evening ? 900 : 160} distance={78} decay={2} />
-          <pointLight position={[48, 51, 304]} color={taskWhite} intensity={evening ? 800 : 140} distance={74} decay={2} />
+          {kitchenShowcase ? cabinetLights.map((light, i) => (
+            <group key={i}>
+              <primitive object={light} />
+              <primitive object={light.target} />
+            </group>
+          )) : (
+            <>
+              <pointLight position={[48, 51, 224]} color={taskWhite} intensity={evening ? 900 : 160} distance={78} decay={2} />
+              <pointLight position={[48, 51, 304]} color={taskWhite} intensity={evening ? 800 : 140} distance={74} decay={2} />
+            </>
+          )}
           {/* Bathroom vanity sconce pool */}
           <pointLight position={[184, 73, 286]} color={warmWhite} intensity={evening ? 900 : 150} distance={68} decay={2} />
           {evening && <EveningDownlights />}
@@ -214,7 +236,7 @@ export const ApartmentArchitecture = React.memo(function ApartmentArchitecture({
   seeThrough,
   darkTheme,
   mood,
-  windowShowcase,
+  withCeiling,
 }: {
   plan: SolvedPlan;
   view: '3d' | 'plan';
@@ -222,7 +244,7 @@ export const ApartmentArchitecture = React.memo(function ApartmentArchitecture({
   seeThrough: boolean;
   darkTheme: boolean;
   mood: LightingMood;
-  windowShowcase: boolean;
+  withCeiling: boolean;
 }) {
   const geoSet = useMemo(() => buildApartmentGeometrySet(plan), [plan]);
   const mats = useMemo(() => createApartmentMaterials(), []);
@@ -381,7 +403,7 @@ export const ApartmentArchitecture = React.memo(function ApartmentArchitecture({
       <mesh geometry={geoSet.floorWood} material={mats.floorWood} receiveShadow />
       <mesh geometry={geoSet.floorTile} material={mats.floorTile} receiveShadow />
       {view === '3d' && <mesh geometry={geoSet.slabPlinth} material={mats.slabPlinth} receiveShadow />}
-      {view === '3d' && windowShowcase && (
+      {view === '3d' && withCeiling && (
         <mesh geometry={geoSet.slabPlinth} position={[0, plan.spec.wallHeight - SLAB_BOTTOM_Y, 0]} castShadow receiveShadow>
           <meshStandardMaterial color="#f4f1eb" roughness={0.95} />
         </mesh>

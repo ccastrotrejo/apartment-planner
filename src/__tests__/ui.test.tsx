@@ -17,9 +17,9 @@ vi.mock('../scene/furnitureGeometries', async (importOriginal) => {
 import { App } from '../App';
 
 describe('Planner UI interactions', () => {
-  it('starts the window showcase with solid walls without locking the wall toggle', async () => {
+  it.each([4, 6])('starts interior shot %i with solid walls without locking the wall toggle', async (shot) => {
     const originalUrl = window.location.href;
-    window.history.replaceState(null, '', '?shot=6');
+    window.history.replaceState(null, '', `?shot=${shot}`);
     try {
       render(<App />);
       const seeThrough = screen.getByRole('button', { name: 'See-through' });

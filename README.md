@@ -26,7 +26,7 @@ pnpm run dev      # http://127.0.0.1:8765/
 ### URL parameters
 
 - `?shot=1..6` — composed showcase cameras (overview, living, bedroom, kitchen, bath, window eye-level); `?cam=px,py,pz,tx,ty,tz` for an exact pose
-- `?shot=6` opens with solid walls and an illustrative city view in daylight. See-through, cutaway, and evening use the standard background.
+- `?shot=4` and `?shot=6` open with solid walls and a ceiling. The kitchen frames the quartz counter under warm task lights; the window shot adds an illustrative city view in daylight.
 - `?mood=evening` — warm evening lighting
 - `?preset=low` — skip AO/bloom/SMAA/soft shadows for slower GPUs
 - `?tm=neutral|agx|aces` and `?hdri=kloofendal_48d_partly_cloudy_puresky|lebombo` — tone mapping and environment A/B

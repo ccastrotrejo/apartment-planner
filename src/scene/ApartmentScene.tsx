@@ -79,7 +79,7 @@ export function ApartmentScene(props: ApartmentSceneProps) {
     photoApiRef,
   } = props;
   const tracing = photoMode && view === '3d';
-  const windowShowcase = initialShot?.name === 'window-eye' && fullWalls && !seeThrough;
+  const interiorShowcase = fullWalls && !seeThrough ? initialShot?.interior : undefined;
 
   const settings = useMemo(() => renderSettingsFromQuery(window.location.search), []);
   const highQuality = settings.preset === 'high';
@@ -208,7 +208,7 @@ export function ApartmentScene(props: ApartmentSceneProps) {
           shadowTrigger={shadowTrigger}
           settings={settings}
           mood={mood}
-          windowShowcase={windowShowcase}
+          interiorShowcase={interiorShowcase}
         />
         <ApartmentArchitecture
           plan={plan}
@@ -217,7 +217,7 @@ export function ApartmentScene(props: ApartmentSceneProps) {
           seeThrough={seeThrough}
           darkTheme={darkTheme}
           mood={mood}
-          windowShowcase={windowShowcase}
+          withCeiling={interiorShowcase !== undefined}
         />
 
         <group>
@@ -284,7 +284,7 @@ export function ApartmentScene(props: ApartmentSceneProps) {
         {tracing && (
           <React.Suspense fallback={null}>
             <PathTracedPhoto
-              key={windowShowcase ? 'with-ceiling' : 'without-ceiling'}
+              key={interiorShowcase ? `${interiorShowcase}-${mood}` : 'planner'}
               statusRef={photoStatusRef}
               apiRef={photoApiRef}
             />

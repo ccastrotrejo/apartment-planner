@@ -407,13 +407,13 @@ export function getTextureBundle(key: TextureKey): TextureBundle {
     const H = 512;
     const [cc, cCtx] = makeCanvas(W, H);
     if (cCtx) {
-      cCtx.fillStyle = 'rgb(245,244,240)';
+      cCtx.fillStyle = 'rgb(239,237,232)';
       cCtx.fillRect(0, 0, W, H);
       // Soft Calacatta warm-taupe veins
       for (let v = 0; v < 9; v++) {
         let vx = r() * W;
         let vy = r() * H;
-        cCtx.strokeStyle = `rgba(182,176,168,${0.12 + r() * 0.14})`;
+        cCtx.strokeStyle = `rgba(153,144,135,${0.22 + r() * 0.18})`;
         cCtx.lineWidth = 0.8 + r() * 2.4;
         cCtx.beginPath();
         cCtx.moveTo(vx, vy);

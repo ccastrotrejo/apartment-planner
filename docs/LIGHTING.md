@@ -33,7 +33,7 @@ Moving the scene to metres would allow real lumen values, but that is a large re
 | Layer | Source | Notes |
 |---|---|---|
 | Ambient | 10 recessed 2700 K downlights (`EveningLights.tsx`) | Shadowed spotlights at 88″, 512² maps, static shadow cache |
-| Task | Kitchen under-cabinet (3000 K), bath vanity (2700 K) | Point lights, distance-limited |
+| Task | Kitchen under-cabinet (3000 K), bath vanity (2700 K) | Distance-limited point lights in the planner; the enclosed kitchen shot uses overlapping spotlights aligned to the cabinet diffusers |
 | Practical | Torchiere + tripod lamps | Brighter warm point lights; shades/bulbs emissive → bloom |
 | Bounce | Hemisphere 0.16, warm ground | Fakes amber floor bounce |
 | Outside | Moonlight 0.1, blue | Sun off; IBL at 0.14 for faint reflections |

@@ -123,6 +123,9 @@ export type TextureKey =
   | 'laminate'
   | 'walnut'
   | 'stainless'
+  | 'espressoStainless'
+  | 'espressoLcd'
+  | 'espressoDecal'
   | 'fabric'
   | 'wovenAccent'
   | 'rug'
@@ -143,6 +146,9 @@ export const TEX_INCHES: Record<TextureKey, readonly [number, number]> = {
   laminate: [26, 52],
   walnut: [24, 38],
   stainless: [24, 24],
+  espressoStainless: [5, 5],
+  espressoLcd: [1, 1],
+  espressoDecal: [1, 1],
   fabric: [10, 10],
   wovenAccent: [1, 1],
   rug: [14, 14],
@@ -511,6 +517,210 @@ export function getTextureBundle(key: TextureKey): TextureBundle {
         roughnessMap: wrapTex(rc, THREE.NoColorSpace),
         normalScale: 0.24,
       };
+    }
+  } else if (key === 'espressoStainless') {
+    // Ultra-fine satin horizontal brushed stainless grain without coarse banding
+    const W = 256;
+    const H = 256;
+    const [bc, bCtx] = makeCanvas(W, H);
+    const [rc, rCtx] = makeCanvas(W, H);
+    if (bCtx && rCtx) {
+      bCtx.fillStyle = 'rgb(128,128,128)';
+      bCtx.fillRect(0, 0, W, H);
+      rCtx.fillStyle = 'rgb(228,228,228)';
+      rCtx.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y++) {
+        const delta = Math.round((r() - 0.5) * 18);
+        bCtx.fillStyle = `rgb(${128 + delta},${128 + delta},${128 + delta})`;
+        bCtx.fillRect(0, y, W, 1);
+        const rv = 220 + Math.round((r() - 0.5) * 22);
+        rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+        rCtx.fillRect(0, y, W, 1);
+      }
+      bundle = {
+        normalMap: heightToNormalTex(bc, 0.45),
+        roughnessMap: wrapTex(rc, THREE.NoColorSpace),
+        normalScale: 0.06,
+      };
+    }
+  } else if (key === 'espressoLcd') {
+    // Backlit ice-blue LCD screen for Breville Barista Pro (GRIND | SHOT, 15, DOUBLE, 13.0 SEC)
+    const W = 512;
+    const H = 160;
+    const [cc, cCtx] = makeCanvas(W, H);
+    if (cCtx) {
+      const bg = cCtx.createRadialGradient(W * 0.48, H * 0.5, 16, W * 0.5, H * 0.5, W * 0.62);
+      bg.addColorStop(0, '#cde5f5');
+      bg.addColorStop(0.65, '#b6d5ea');
+      bg.addColorStop(1, '#9abdd6');
+      cCtx.fillStyle = bg;
+      cCtx.fillRect(0, 0, W, H);
+
+      cCtx.strokeStyle = 'rgba(28, 46, 60, 0.22)';
+      cCtx.lineWidth = 4;
+      cCtx.strokeRect(3, 3, W - 6, H - 6);
+
+      const ink = '#192a38';
+      cCtx.fillStyle = ink;
+      cCtx.strokeStyle = ink;
+      cCtx.textAlign = 'center';
+      cCtx.textBaseline = 'middle';
+
+      // Top headers: GRIND | SHOT
+      cCtx.font = '700 20px system-ui, -apple-system, sans-serif';
+      cCtx.fillText('GRIND', W * 0.30, 26);
+      cCtx.fillText('SHOT', W * 0.73, 26);
+
+      // Left grind size indicator ("GRIND SIZE 15")
+      cCtx.font = '600 11px system-ui, -apple-system, sans-serif';
+      cCtx.fillText('GRIND', W * 0.13, 62);
+      cCtx.fillText('SIZE', W * 0.13, 74);
+      cCtx.font = '700 28px ui-monospace, Menlo, monospace';
+      cCtx.fillText('15', W * 0.13, 102);
+
+      // Filter basket outline + DOUBLE label
+      cCtx.lineWidth = 3.2;
+      cCtx.beginPath();
+      cCtx.moveTo(W * 0.23, 55);
+      cCtx.lineTo(W * 0.25, 82);
+      cCtx.quadraticCurveTo(W * 0.30, 88, W * 0.35, 82);
+      cCtx.lineTo(W * 0.37, 55);
+      cCtx.stroke();
+      cCtx.beginPath();
+      cCtx.moveTo(W * 0.215, 55);
+      cCtx.lineTo(W * 0.385, 55);
+      cCtx.stroke();
+
+      cCtx.textAlign = 'left';
+      cCtx.font = '700 13px system-ui, -apple-system, sans-serif';
+      cCtx.fillText('DOUBLE', W * 0.39, 64);
+
+      // Large digital timer ("13.0 SEC")
+      cCtx.textAlign = 'right';
+      cCtx.font = '700 44px ui-monospace, Menlo, monospace';
+      cCtx.fillText('13.0', W * 0.39, 128);
+      cCtx.textAlign = 'left';
+      cCtx.font = '700 13px system-ui, -apple-system, sans-serif';
+      cCtx.fillText('SEC', W * 0.40, 136);
+
+      // Right SHOT portafilter + twin spouts icon
+      const sx = W * 0.73;
+      const sy = 64;
+      cCtx.lineWidth = 3.2;
+      cCtx.beginPath();
+      cCtx.moveTo(sx - 34, sy);
+      cCtx.lineTo(sx + 34, sy);
+      cCtx.moveTo(sx - 28, sy);
+      cCtx.lineTo(sx - 22, sy + 26);
+      cCtx.quadraticCurveTo(sx, sy + 32, sx + 22, sy + 26);
+      cCtx.lineTo(sx + 28, sy);
+      cCtx.stroke();
+      // Twin spouts underneath basket
+      for (const dir of [-1, 1]) {
+        cCtx.beginPath();
+        cCtx.arc(sx + dir * 13, sy + 35, 5.5, 0, Math.PI * 2);
+        cCtx.stroke();
+      }
+
+      const tex = wrapTex(cc, THREE.SRGBColorSpace, true);
+      bundle = { map: tex, emissiveMap: tex };
+    }
+  } else if (key === 'espressoDecal') {
+    // High-DPI cutout graphic atlas for fascia silkscreen labels, Breville emblem, and group-head markings
+    const W = 1024;
+    const H = 512;
+    const [cc, cCtx] = makeCanvas(W, H);
+    if (cCtx) {
+      cCtx.clearRect(0, 0, W, H);
+      const dark = '#1d2125';
+
+      // Band 1 (top, y = 0..220, v_uv = 0.57..1.0): Front fascia graphics across u_uv = 0..1
+      // Mapped across [-4.65..+4.65] width (9.3") and [9.75..11.95] height (2.2")
+      const uPx = (mx: number) => ((mx + 4.65) / 9.3) * W;
+      const yPx = (my: number) => ((11.95 - my) / 2.2) * 220;
+
+      cCtx.fillStyle = dark;
+      cCtx.strokeStyle = dark;
+      cCtx.textAlign = 'center';
+      cCtx.textBaseline = 'middle';
+
+      // POWER label under power button (mx = -3.82, my = 10.88)
+      cCtx.font = '700 20px system-ui, -apple-system, sans-serif';
+      cCtx.fillText('POWER', uPx(-3.82), yPx(10.88));
+
+      // MENU / EXIT under small button (mx = -1.92, my = 9.88)
+      cCtx.font = '700 12px system-ui, -apple-system, sans-serif';
+      cCtx.fillText('MENU', uPx(-1.92), yPx(9.95));
+      cCtx.lineWidth = 2;
+      cCtx.beginPath();
+      cCtx.moveTo(uPx(-2.12), yPx(9.87));
+      cCtx.lineTo(uPx(-1.72), yPx(9.87));
+      cCtx.stroke();
+      cCtx.fillText('EXIT', uPx(-1.92), yPx(9.79));
+
+      // GRIND AMOUNT curved arc above rotary dial (mx = -1.02, my = 10.36) + FILTER SIZE below
+      const dialX = uPx(-1.02);
+      const dialY = yPx(10.36);
+      cCtx.lineWidth = 2.5;
+      cCtx.beginPath();
+      cCtx.arc(dialX, dialY, 33, -Math.PI * 0.84, -Math.PI * 0.16);
+      cCtx.stroke();
+      cCtx.font = '700 9.5px system-ui, -apple-system, sans-serif';
+      cCtx.fillText('GRIND AMOUNT', dialX, dialY - 40);
+      cCtx.font = '700 10.5px system-ui, -apple-system, sans-serif';
+      cCtx.fillText('FILTER SIZE', dialX, yPx(9.81));
+
+      // 1-cup icon (mx = +0.08, my = 9.83) & 2-cup icon (mx = +1.08, my = 9.83)
+      const drawCup = (cx: number, cy: number) => {
+        cCtx.lineWidth = 2.6;
+        cCtx.beginPath();
+        cCtx.rect(cx - 8, cy - 6, 14, 11);
+        cCtx.stroke();
+        cCtx.beginPath();
+        cCtx.arc(cx + 6, cy - 0.5, 3.8, -Math.PI / 2, Math.PI / 2);
+        cCtx.stroke();
+      };
+      drawCup(uPx(0.08), yPx(9.83));
+      drawCup(uPx(1.08) - 10, yPx(9.83));
+      drawCup(uPx(1.08) + 12, yPx(9.83));
+
+      // Embossed metallic "Breville" wordmark (mx = +3.38, my = 11.34)
+      const bx = uPx(3.38);
+      const by = yPx(11.34);
+      cCtx.font = '700 38px system-ui, -apple-system, "Segoe UI", sans-serif';
+      cCtx.fillStyle = 'rgba(26, 31, 36, 0.88)';
+      cCtx.fillText('Breville', bx + 1.6, by + 2.2);
+      cCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      cCtx.fillText('Breville', bx - 1.1, by - 1.3);
+      cCtx.fillStyle = '#737c86';
+      cCtx.fillText('Breville', bx, by);
+      cCtx.lineWidth = 1.3;
+      cCtx.strokeStyle = 'rgba(40, 46, 54, 0.85)';
+      cCtx.strokeText('Breville', bx, by);
+
+      // Band 2 (bottom, y = 340..490, v_uv = 0.04..0.34): Group head "INSERT ─── LOCK TIGHT" band
+      const gy = 415;
+      cCtx.fillStyle = dark;
+      cCtx.strokeStyle = dark;
+      cCtx.font = '800 30px system-ui, -apple-system, sans-serif';
+      cCtx.textAlign = 'left';
+      cCtx.fillText('INSERT', 70, gy);
+      cCtx.textAlign = 'right';
+      cCtx.fillText('LOCK TIGHT', W - 55, gy);
+      cCtx.lineWidth = 10;
+      cCtx.beginPath();
+      cCtx.moveTo(220, gy + 2);
+      cCtx.lineTo(W - 285, gy + 2);
+      cCtx.stroke();
+      // Arrowhead pointing right toward LOCK TIGHT
+      cCtx.beginPath();
+      cCtx.moveTo(W - 265, gy + 2);
+      cCtx.lineTo(W - 292, gy - 12);
+      cCtx.lineTo(W - 292, gy + 16);
+      cCtx.closePath();
+      cCtx.fill();
+
+      bundle = { map: wrapTex(cc, THREE.SRGBColorSpace, true) };
     }
   } else if (key === 'fabric') {
     const W = 256;

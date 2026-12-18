@@ -169,6 +169,12 @@ export interface ApartmentMaterials {
   readonly backing: THREE.MeshStandardMaterial;
   readonly ceramic: THREE.MeshPhysicalMaterial;
   readonly appliance: THREE.MeshStandardMaterial;
+  readonly espressoSteel: THREE.MeshStandardMaterial;
+  readonly espressoChrome: THREE.MeshStandardMaterial;
+  readonly espressoHopper: THREE.MeshPhysicalMaterial;
+  readonly espressoBeans: THREE.MeshPhysicalMaterial;
+  readonly espressoLcd: THREE.MeshStandardMaterial;
+  readonly espressoDecal: THREE.MeshStandardMaterial;
   readonly cooktop: THREE.MeshStandardMaterial;
   readonly fixtureDark: THREE.MeshStandardMaterial;
   readonly fixtureMetal: THREE.MeshStandardMaterial;
@@ -184,6 +190,9 @@ export function createApartmentMaterials(): ApartmentMaterials {
   const quartz = getTextureBundle('quartz');
   const laminate = getTextureBundle('laminate');
   const stainless = getTextureBundle('stainless');
+  const espressoStainless = getTextureBundle('espressoStainless');
+  const espressoLcd = getTextureBundle('espressoLcd');
+  const espressoDecal = getTextureBundle('espressoDecal');
   const plaster = getTextureBundle('plaster');
 
   return {
@@ -329,6 +338,61 @@ export function createApartmentMaterials(): ApartmentMaterials {
       roughness: 0.26,
       metalness: 0.86,
       envMapIntensity: 1.08,
+    }),
+    espressoSteel: new THREE.MeshStandardMaterial({
+      color: 0xf1efeb,
+      normalMap: espressoStainless.normalMap ?? null,
+      normalScale: new THREE.Vector2(espressoStainless.normalScale ?? 0.06, espressoStainless.normalScale ?? 0.06),
+      roughnessMap: espressoStainless.roughnessMap ?? null,
+      roughness: 0.27,
+      metalness: 0.78,
+      envMapIntensity: 1.38,
+    }),
+    espressoChrome: new THREE.MeshStandardMaterial({
+      color: 0xf7f6f3,
+      roughness: 0.08,
+      metalness: 0.92,
+      envMapIntensity: 1.48,
+    }),
+    espressoHopper: new THREE.MeshPhysicalMaterial({
+      color: 0x5c534c,
+      transparent: true,
+      opacity: 0.3,
+      roughness: 0.09,
+      metalness: 0.04,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.15,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+    espressoBeans: new THREE.MeshPhysicalMaterial({
+      color: 0x6b3d20,
+      roughness: 0.38,
+      clearcoat: 0.32,
+      clearcoatRoughness: 0.32,
+      envMapIntensity: 0.92,
+    }),
+    espressoLcd: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: espressoLcd.map ?? null,
+      emissive: new THREE.Color(0xb8dcf2),
+      emissiveMap: espressoLcd.emissiveMap ?? null,
+      emissiveIntensity: 0.45,
+      roughness: 0.16,
+      envMapIntensity: 0.65,
+    }),
+    espressoDecal: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: espressoDecal.map ?? null,
+      transparent: true,
+      depthWrite: false,
+      roughness: 0.34,
+      metalness: 0.18,
+      envMapIntensity: 0.9,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -2,
     }),
     cooktop: new THREE.MeshStandardMaterial({
       color: 0x26292c,

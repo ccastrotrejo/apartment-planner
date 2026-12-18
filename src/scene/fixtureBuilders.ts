@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { applyArchitecturalBoxUVs, extrudePlanPolygons, mergeBufferGeometries, polylineToRegion, regionToPolygonsWithHoles } from '../geometry/plan2d';
 import { frontFrom } from '../layout/walkCheck';
+import { buildEspressoMachine } from './espressoMachine';
 import { TEX_INCHES } from './textures';
 import type { Compass, Rect4, SolvedPlan, Vec2 } from '../types';
 
@@ -11,6 +12,12 @@ export const FIXTURE_BUCKET_KEYS = [
   'countertop',
   'ceramic',
   'appliance',
+  'espressoSteel',
+  'espressoChrome',
+  'espressoHopper',
+  'espressoBeans',
+  'espressoLcd',
+  'espressoDecal',
   'cooktop',
   'fixtureDark',
   'fixtureMetal',
@@ -44,6 +51,12 @@ export function createEmptyFixtureBuckets(): FixtureBuckets {
     countertop: [],
     ceramic: [],
     appliance: [],
+    espressoSteel: [],
+    espressoChrome: [],
+    espressoHopper: [],
+    espressoBeans: [],
+    espressoLcd: [],
+    espressoDecal: [],
     cooktop: [],
     fixtureDark: [],
     fixtureMetal: [],
@@ -319,26 +332,19 @@ function buildCabinets(
     }
 
     if (W - su1 > 22) {
-      const eu = W - 9.5;
-      b.appliance.push(localBox(eu - 4.4, D - 13.5, h, eu + 4.4, D - 2.5, h + 11.4, 0.45));
-      b.fixtureDark.push(localBox(eu - 4.2, D - 15.2, h, eu + 4.2, D - 13.2, h + 1.1, 0.2));
-      b.fixtureMetal.push(localBox(eu - 4.0, D - 15.0, h + 1.08, eu + 4.0, D - 13.3, h + 1.2, 0.05));
-      b.fixtureDark.push(localCylY(eu, D - 13.9, h + 6.8, h + 8.4, 1.35, 1.45, 20));
-      b.fixtureMetal.push(localTube([[eu, D - 13.9, h + 7.1], [eu - 2.4, D - 17.2, h + 6.9]], 0.24, 12));
-      b.fixtureMetal.push(localTube([[eu + 3.1, D - 13.2, h + 8.2], [eu + 3.6, D - 15.0, h + 4.2]], 0.14, 10));
-      b.ceramic.push(localCylY(eu, D - 14.1, h + 1.2, h + 3.2, 1.05, 1.35, 20));
+      buildEspressoMachine(b, W - 8.2, D - 1.3, h);
 
       const bowlPts = [
         new THREE.Vector2(0.01, h),
-        new THREE.Vector2(2.4, h),
-        new THREE.Vector2(4.4, h + 1.6),
-        new THREE.Vector2(4.8, h + 3.1),
-        new THREE.Vector2(4.45, h + 3.2),
-        new THREE.Vector2(2.2, h + 0.45),
-        new THREE.Vector2(0.01, h + 0.45),
+        new THREE.Vector2(1.9, h),
+        new THREE.Vector2(3.45, h + 1.35),
+        new THREE.Vector2(3.8, h + 2.65),
+        new THREE.Vector2(3.52, h + 2.75),
+        new THREE.Vector2(1.75, h + 0.4),
+        new THREE.Vector2(0.01, h + 0.4),
       ];
       const bowl = new THREE.LatheGeometry(bowlPts, 28);
-      bowl.translate(su1 + 9.5, 0, -(D * 0.44));
+      bowl.translate(su1 + 5.6, 0, -(D * 0.31));
       b.ceramic.push(bowl);
     }
   } else {
@@ -758,6 +764,7 @@ export function buildAllPlanFixtures(plan: SolvedPlan): Partial<Record<FixtureBu
     countertop: TEX_INCHES.quartz,
     upper_backsplash: TEX_INCHES.backsplash,
     appliance: TEX_INCHES.stainless,
+    espressoSteel: TEX_INCHES.espressoStainless,
     upper_appliance: TEX_INCHES.stainless,
   };
 
